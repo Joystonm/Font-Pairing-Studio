@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Font Pairing Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+  :root {
+    --bg: #f8f7f4;
+    --bg2: #ffffff;
+    --bg3: #f0ede8;
+    --surface: rgba(255,255,255,0.7);
+    --border: rgba(0,0,0,0.08);
+    --text: #1a1814;
+    --text2: #6b6760;
+    --text3: #9b9792;
+    --accent: #5b4cff;
+    --accent2: #8b7dff;
+    --accent-bg: rgba(91,76,255,0.08);
+    --shadow: 0 4px 24px rgba(0,0,0,0.08);
+    --shadow2: 0 2px 8px rgba(0,0,0,0.06);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --trans: all 0.35s cubic-bezier(0.4,0,0.2,1);
+  }
+  [data-theme="dark"] {
+    --bg: #0f0e0d;
+    --bg2: #1a1916;
+    --bg3: #232220;
+    --surface: rgba(26,25,22,0.8);
+    --border: rgba(255,255,255,0.08);
+    --text: #f2f0eb;
+    --text2: #9b9792;
+    --text3: #6b6760;
+    --accent: #8b7dff;
+    --accent2: #b8adff;
+    --accent-bg: rgba(139,125,255,0.12);
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    --shadow2: 0 2px 8px rgba(0,0,0,0.3);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;
+    min-height:100vh;transition:var(--trans);
+    line-height:1.6;
+  }
+
+  /* HEADER */
+  header{
+    position:sticky;top:0;z-index:100;
+    background:var(--surface);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--border);
+    padding:0 24px;height:60px;
+    display:flex;align-items:center;justify-content:space-between;
+    transition:var(--trans);
+  }
+  .logo{
+    font-size:16px;font-weight:700;letter-spacing:-0.3px;
+    color:var(--text);display:flex;align-items:center;gap:8px;
+  }
+  .logo-icon{
+    width:28px;height:28px;background:var(--accent);border-radius:8px;
+    display:flex;align-items:center;justify-content:center;color:#fff;
+    font-size:14px;font-weight:800;font-style:italic;flex-shrink:0;
+  }
+  .header-actions{display:flex;align-items:center;gap:8px}
+  .btn-icon{
+    width:36px;height:36px;border-radius:10px;
+    border:1px solid var(--border);background:var(--bg2);
+    cursor:pointer;display:flex;align-items:center;justify-content:center;
+    color:var(--text2);transition:var(--trans);font-size:16px;
+  }
+  .btn-icon:hover{background:var(--bg3);color:var(--text);transform:scale(1.05)}
+
+  /* LAYOUT */
+  .app{display:flex;height:calc(100vh - 60px)}
+  .sidebar{
+    width:300px;flex-shrink:0;
+    background:var(--bg2);border-right:1px solid var(--border);
+    overflow-y:auto;display:flex;flex-direction:column;
+    transition:var(--trans);
+  }
+  .sidebar::-webkit-scrollbar{width:4px}
+  .sidebar::-webkit-scrollbar-track{background:transparent}
+  .sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+  .main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+  .main::-webkit-scrollbar{width:6px}
+  .main::-webkit-scrollbar-track{background:transparent}
+  .main::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+  /* SIDEBAR SECTIONS */
+  .s-section{border-bottom:1px solid var(--border);padding:20px}
+  .s-label{
+    font-size:10px;font-weight:700;letter-spacing:1px;
+    text-transform:uppercase;color:var(--text3);margin-bottom:14px;
+  }
+
+  /* GENERATE BUTTON */
+  .btn-generate{
+    width:100%;padding:13px 20px;
+    background:var(--accent);color:#fff;border:none;
+    border-radius:var(--radius-sm);font-size:14px;font-weight:600;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+    transition:var(--trans);letter-spacing:-0.2px;
+  }
+  .btn-generate:hover{background:var(--accent2);transform:translateY(-1px);box-shadow:0 6px 20px rgba(91,76,255,0.3)}
+  .btn-generate:active{transform:translateY(0)}
+  .btn-generate svg{transition:transform 0.5s;flex-shrink:0}
+  .btn-generate:hover svg{transform:rotate(180deg)}
+
+  /* FONT CARDS */
+  .font-slot{
+    background:var(--bg3);border-radius:var(--radius-sm);
+    padding:14px;margin-bottom:10px;
+    border:1px solid var(--border);transition:var(--trans);
+  }
+  .font-slot-header{
+    display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;
+  }
+  .font-role{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3)}
+  .lock-btn{
+    width:24px;height:24px;border-radius:6px;
+    border:1px solid var(--border);background:var(--bg2);
+    cursor:pointer;display:flex;align-items:center;justify-content:center;
+    font-size:12px;transition:var(--trans);
+  }
+  .lock-btn:hover{background:var(--accent-bg);border-color:var(--accent)}
+  .lock-btn.locked{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+  .font-name{font-size:15px;font-weight:600;color:var(--text);letter-spacing:-0.3px}
+  .font-meta{font-size:11px;color:var(--text3);margin-top:2px}
+  .font-preview-text{
+    font-size:22px;color:var(--text2);margin-top:8px;
+    opacity:0.7;line-height:1.2;
+  }
+
+  /* FILTER TABS */
+  .filter-tabs{display:flex;flex-wrap:wrap;gap:6px}
+  .filter-tab{
+    padding:5px 11px;border-radius:20px;font-size:11px;font-weight:600;
+    border:1px solid var(--border);background:var(--bg3);
+    cursor:pointer;transition:var(--trans);color:var(--text2);
+  }
+  .filter-tab:hover{border-color:var(--accent);color:var(--accent)}
+  .filter-tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  /* TYPOGRAPHY CONTROLS */
+  .control-row{margin-bottom:14px}
+  .control-label{
+    font-size:11px;font-weight:600;color:var(--text2);
+    margin-bottom:6px;display:flex;justify-content:space-between;
+  }
+  .control-val{color:var(--accent);font-weight:700}
+  input[type=range]{
+    width:100%;-webkit-appearance:none;appearance:none;
+    height:4px;border-radius:4px;background:var(--border);
+    outline:none;cursor:pointer;transition:var(--trans);
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:16px;height:16px;
+    border-radius:50%;background:var(--accent);cursor:pointer;
+    box-shadow:0 2px 6px rgba(91,76,255,0.3);transition:var(--trans);
+  }
+  input[type=range]:hover{background:var(--accent-bg)}
+
+  /* ALIGN BUTTONS */
+  .align-btns{display:flex;gap:6px}
+  .align-btn{
+    flex:1;padding:7px;border-radius:8px;
+    border:1px solid var(--border);background:var(--bg3);
+    cursor:pointer;transition:var(--trans);color:var(--text2);
+    font-size:14px;display:flex;align-items:center;justify-content:center;
+  }
+  .align-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .align-btn.active{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+
+  /* CSS EXPORT */
+  .copy-btns{display:flex;flex-direction:column;gap:7px}
+  .btn-copy{
+    width:100%;padding:9px 14px;
+    background:var(--bg3);color:var(--text);
+    border:1px solid var(--border);border-radius:var(--radius-sm);
+    font-size:12px;font-weight:600;cursor:pointer;
+    display:flex;align-items:center;justify-content:space-between;
+    transition:var(--trans);letter-spacing:-0.1px;
+  }
+  .btn-copy:hover{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+  .btn-copy span{font-size:14px}
+
+  /* PREVIEW AREA */
+  .preview-header{
+    padding:20px 32px 0;
+    display:flex;align-items:center;justify-content:space-between;
+    flex-wrap:wrap;gap:12px;
+  }
+  .preview-tabs{display:flex;gap:6px}
+  .preview-tab{
+    padding:7px 16px;border-radius:20px;font-size:12px;font-weight:600;
+    border:1px solid var(--border);background:var(--bg2);
+    cursor:pointer;transition:var(--trans);color:var(--text2);
+  }
+  .preview-tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .preview-tab:hover:not(.active){border-color:var(--accent);color:var(--accent)}
+
+  .preview-area{
+    flex:1;padding:32px;display:flex;align-items:stretch;
+  }
+  .preview-card{
+    flex:1;background:var(--bg2);border-radius:var(--radius);
+    border:1px solid var(--border);
+    box-shadow:var(--shadow);overflow:hidden;
+    transition:var(--trans);display:flex;flex-direction:column;
+  }
+  .preview-card.animating{opacity:0;transform:translateY(8px)}
+
+  /* LANDING PREVIEW */
+  .preview-landing{
+    flex:1;padding:clamp(32px,5vw,72px);
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  .preview-badge{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:6px 14px;border-radius:20px;
+    background:var(--accent-bg);color:var(--accent);
+    font-size:12px;font-weight:600;margin-bottom:24px;
+    width:fit-content;letter-spacing:-0.1px;
+    border:1px solid rgba(91,76,255,0.15);
+  }
+  .preview-heading{
+    line-height:1.1;letter-spacing:-0.04em;
+    color:var(--text);margin-bottom:20px;
+    transition:font-family 0.3s ease;
+  }
+  .preview-subheading{
+    font-size:clamp(16px,2vw,20px);
+    color:var(--text2);margin-bottom:24px;
+    line-height:1.5;max-width:560px;
+    transition:font-family 0.3s ease;
+  }
+  .preview-body{
+    color:var(--text2);margin-bottom:28px;
+    line-height:1.8;max-width:600px;
+    transition:font-family 0.3s ease;
+  }
+  .preview-quote{
+    border-left:3px solid var(--accent);
+    padding:12px 20px;margin-bottom:28px;
+    background:var(--accent-bg);border-radius:0 8px 8px 0;
+    max-width:560px;
+  }
+  .preview-quote p{
+    font-style:italic;color:var(--text);line-height:1.6;
+    transition:font-family 0.3s ease;
+  }
+  .preview-quote cite{
+    font-size:12px;color:var(--text3);margin-top:6px;display:block;
+    font-style:normal;font-weight:600;letter-spacing:0.5px;
+  }
+  .preview-cta{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:14px 28px;background:var(--accent);color:#fff;
+    border-radius:var(--radius-sm);font-size:15px;font-weight:600;
+    text-decoration:none;border:none;cursor:pointer;
+    transition:var(--trans);letter-spacing:-0.2px;width:fit-content;
+  }
+  .preview-cta:hover{background:var(--accent2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(91,76,255,0.3)}
+
+  /* ARTICLE PREVIEW */
+  .preview-article{
+    flex:1;padding:clamp(24px,5vw,64px) clamp(24px,8vw,120px);
+    overflow-y:auto;
+  }
+  .article-tag{
+    font-size:11px;font-weight:700;letter-spacing:2px;
+    text-transform:uppercase;color:var(--accent);margin-bottom:16px;
+  }
+  .article-title{
+    line-height:1.15;letter-spacing:-0.03em;
+    color:var(--text);margin-bottom:16px;
+  }
+  .article-meta{
+    font-size:13px;color:var(--text3);margin-bottom:28px;
+    padding-bottom:24px;border-bottom:1px solid var(--border);
+  }
+  .article-body p{
+    color:var(--text2);line-height:1.85;margin-bottom:18px;
+  }
+  .article-body h2{
+    color:var(--text);margin:28px 0 14px;letter-spacing:-0.02em;line-height:1.2;
+  }
+
+  /* POSTER PREVIEW */
+  .preview-poster{
+    flex:1;display:flex;align-items:center;justify-content:center;
+    padding:40px;background:linear-gradient(135deg,var(--bg3) 0%,var(--bg2) 100%);
+    min-height:400px;
+  }
+  .poster-inner{
+    text-align:center;max-width:500px;
+  }
+  .poster-eyebrow{
+    font-size:11px;font-weight:700;letter-spacing:4px;
+    text-transform:uppercase;color:var(--accent);margin-bottom:16px;
+  }
+  .poster-title{
+    line-height:1.05;letter-spacing:-0.05em;
+    color:var(--text);margin-bottom:20px;
+  }
+  .poster-subtitle{
+    color:var(--text2);line-height:1.6;margin-bottom:24px;
+    font-size:clamp(14px,2vw,18px);
+  }
+  .poster-divider{
+    width:40px;height:2px;background:var(--accent);margin:0 auto 20px;border-radius:2px;
+  }
+  .poster-body{
+    font-size:13px;color:var(--text3);line-height:1.7;letter-spacing:0.3px;
+  }
+
+  /* FONT SIZE DISPLAY */
+  .preview-font-info{
+    padding:16px 24px;border-top:1px solid var(--border);
+    display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    background:var(--bg3);
+  }
+  .font-info-item{
+    display:flex;align-items:center;gap:6px;
+    font-size:11px;color:var(--text3);
+  }
+  .font-info-item b{color:var(--text2);font-weight:600}
+  .font-info-dot{
+    width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0;
+  }
+
+  /* FONT BROWSER */
+  .font-browser{
+    padding:24px 32px 32px;
+  }
+  .font-browser-header{
+    display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap;
+  }
+  .font-search{
+    flex:1;min-width:180px;padding:9px 14px;
+    background:var(--bg2);border:1px solid var(--border);
+    border-radius:var(--radius-sm);font-size:13px;color:var(--text);
+    outline:none;transition:var(--trans);
+  }
+  .font-search:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+  .font-search::placeholder{color:var(--text3)}
+  .font-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+    gap:12px;
+  }
+  .font-card{
+    background:var(--bg2);border:1px solid var(--border);
+    border-radius:var(--radius-sm);padding:16px;
+    cursor:pointer;transition:var(--trans);position:relative;
+  }
+  .font-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow2)}
+  .font-card.selected{border-color:var(--accent);background:var(--accent-bg)}
+  .font-card-name{font-size:12px;font-weight:600;color:var(--text);margin-bottom:6px}
+  .font-card-category{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px}
+  .font-card-preview{font-size:24px;color:var(--text2);line-height:1.1}
+  .font-card-use{
+    position:absolute;top:8px;right:8px;
+    width:22px;height:22px;border-radius:50%;
+    background:var(--accent);color:#fff;
+    display:none;align-items:center;justify-content:center;font-size:12px;
+  }
+  .font-card:hover .font-card-use,.font-card.selected .font-card-use{display:flex}
+
+  /* TOAST */
+  .toast-container{
+    position:fixed;bottom:24px;right:24px;z-index:1000;
+    display:flex;flex-direction:column;gap:8px;pointer-events:none;
+  }
+  .toast{
+    background:var(--text);color:var(--bg);
+    padding:12px 18px;border-radius:var(--radius-sm);
+    font-size:13px;font-weight:600;
+    box-shadow:var(--shadow);
+    display:flex;align-items:center;gap:8px;
+    animation:slideIn 0.3s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    pointer-events:auto;letter-spacing:-0.1px;
+    max-width:300px;
+  }
+  .toast.hide{animation:slideOut 0.25s ease forwards}
+  @keyframes slideIn{from{opacity:0;transform:translateX(20px) scale(0.95)}to{opacity:1;transform:translateX(0) scale(1)}}
+  @keyframes slideOut{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(20px)}}
+
+  /* MOBILE SIDEBAR TOGGLE */
+  .sidebar-overlay{
+    display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);
+    z-index:50;backdrop-filter:blur(4px);
+  }
+  .sidebar-toggle{display:none}
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar{width:6px;height:6px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+  /* RESPONSIVE */
+  @media(max-width:900px){
+    .sidebar{
+      position:fixed;left:0;top:60px;bottom:0;z-index:60;
+      transform:translateX(-100%);transition:transform 0.35s cubic-bezier(0.4,0,0.2,1);
+    }
+    .sidebar.open{transform:translateX(0)}
+    .sidebar-overlay.open{display:block}
+    .sidebar-toggle{display:flex}
+    .app{height:calc(100vh - 60px)}
+  }
+  @media(max-width:600px){
+    .preview-area{padding:16px}
+    .preview-landing,.preview-article{padding:28px 20px}
+    .font-browser{padding:16px}
+    .font-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+    .preview-font-info{padding:12px 16px}
+  }
+
+  /* FONT TAB for browser */
+  .main-tabs{
+    display:flex;gap:0;border-bottom:1px solid var(--border);
+    padding:0 32px;background:var(--bg2);flex-shrink:0;
+  }
+  .main-tab{
+    padding:14px 20px;font-size:13px;font-weight:600;
+    color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;
+    margin-bottom:-1px;transition:var(--trans);letter-spacing:-0.1px;
+  }
+  .main-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+  .main-tab:hover:not(.active){color:var(--text)}
+
+  .tab-content{display:none;flex:1;flex-direction:column;overflow-y:auto}
+  .tab-content.active{display:flex}
+
+  /* Smooth font transition */
+  .font-transition{transition:opacity 0.25s ease,font-family 0.01s}
+  .font-fading{opacity:0}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">Ff</div>
+    Font Pairing Studio
+  </div>
+  <div class="header-actions">
+    <button class="btn-icon sidebar-toggle" id="sidebarToggle" title="Toggle Controls" aria-label="Toggle sidebar">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+    </button>
+    <button class="btn-icon" id="themeToggle" title="Toggle Theme" aria-label="Toggle theme">
+      <svg id="sunIcon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      <svg id="moonIcon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="app">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <!-- Generate -->
+    <div class="s-section">
+      <div class="s-label">Font Pairing</div>
+      <button class="btn-generate" id="generateBtn">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M1 4v6h6M23 20v-6h-6"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4-4.64 4.36A9 9 0 0 1 3.51 15"/></svg>
+        Generate New Pair
+      </button>
+    </div>
+
+    <!-- Heading Font -->
+    <div class="s-section">
+      <div class="s-label">Heading Font</div>
+      <div class="font-slot" id="headingSlot">
+        <div class="font-slot-header">
+          <span class="font-role">Display / Heading</span>
+          <button class="lock-btn" id="lockHeading" title="Lock heading font" aria-label="Lock heading font">🔓</button>
+        </div>
+        <div class="font-name" id="headingName">Playfair Display</div>
+        <div class="font-meta" id="headingMeta">Serif • Google Fonts</div>
+        <div class="font-preview-text" id="headingPreview" style="font-family:'Playfair Display',serif">Aa Bb Cc</div>
+      </div>
+    </div>
+
+    <!-- Body Font -->
+    <div class="s-section">
+      <div class="s-label">Body Font</div>
+      <div class="font-slot" id="bodySlot">
+        <div class="font-slot-header">
+          <span class="font-role">Body / Paragraph</span>
+          <button class="lock-btn" id="lockBody" title="Lock body font" aria-label="Lock body font">🔓</button>
+        </div>
+        <div class="font-name" id="bodyName">Source Sans 3</div>
+        <div class="font-meta" id="bodyMeta">Sans-serif • Google Fonts</div>
+        <div class="font-preview-text" id="bodyPreview" style="font-family:'Source Sans 3',sans-serif;font-size:14px">The quick brown fox jumps.</div>
+      </div>
+    </div>
+
+    <!-- Filter -->
+    <div class="s-section">
+      <div class="s-label">Filter by Style</div>
+      <div class="filter-tabs" id="filterTabs">
+        <button class="filter-tab active" data-filter="all">All</button>
+        <button class="filter-tab" data-filter="serif">Serif</button>
+        <button class="filter-tab" data-filter="sans-serif">Sans</button>
+        <button class="filter-tab" data-filter="display">Display</button>
+        <button class="filter-tab" data-filter="monospace">Mono</button>
+        <button class="filter-tab" data-filter="handwriting">Script</button>
+      </div>
+    </div>
+
+    <!-- Typography Controls -->
+    <div class="s-section">
+      <div class="s-label">Typography Controls</div>
+      <div class="control-row">
+        <div class="control-label">Heading Size <span class="control-val" id="hSizeVal">64px</span></div>
+        <input type="range" id="hSize" min="32" max="120" value="64" aria-label="Heading size">
+      </div>
+      <div class="control-row">
+        <div class="control-label">Body Size <span class="control-val" id="bSizeVal">17px</span></div>
+        <input type="range" id="bSize" min="12" max="24" value="17" aria-label="Body size">
+      </div>
+      <div class="control-row">
+        <div class="control-label">Line Height <span class="control-val" id="lhVal">1.7</span></div>
+        <input type="range" id="lhRange" min="1" max="2.5" step="0.1" value="1.7" aria-label="Line height">
+      </div>
+      <div class="control-row">
+        <div class="control-label">Letter Spacing <span class="control-val" id="lsVal">0px</span></div>
+        <input type="range" id="lsRange" min="-3" max="8" step="0.5" value="0" aria-label="Letter spacing">
+      </div>
+      <div class="control-row">
+        <div class="control-label">Font Weight <span class="control-val" id="wVal">400</span></div>
+        <input type="range" id="wRange" min="100" max="900" step="100" value="400" aria-label="Font weight">
+      </div>
+      <div class="control-row">
+        <div class="control-label" style="margin-bottom:8px">Text Alignment</div>
+        <div class="align-btns" id="alignBtns">
+          <button class="align-btn active" data-align="left" aria-label="Align left">
+            <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M3 5h18v2H3V5zm0 4h12v2H3V9zm0 4h18v2H3v-2zm0 4h12v2H3v-2z"/></svg>
+          </button>
+          <button class="align-btn" data-align="center" aria-label="Align center">
+            <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M3 5h18v2H3V5zm3 4h12v2H6V9zm-3 4h18v2H3v-2zm3 4h12v2H6v-2z"/></svg>
+          </button>
+          <button class="align-btn" data-align="right" aria-label="Align right">
+            <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M3 5h18v2H3V5zm6 4h12v2H9V9zm-6 4h18v2H3v-2zm6 4h12v2H9v-2z"/></svg>
+          </button>
+          <button class="align-btn" data-align="justify" aria-label="Justify">
+            <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M3 5h18v2H3V5zm0 4h18v2H3V9zm0 4h18v2H3v-2zm0 4h18v2H3v-2z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CSS Export -->
+    <div class="s-section">
+      <div class="s-label">Export CSS</div>
+      <div class="copy-btns">
+        <button class="btn-copy" id="copyHeadingCSS">Heading Font CSS <span>⌨</span></button>
+        <button class="btn-copy" id="copyBodyCSS">Body Font CSS <span>⌨</span></button>
+        <button class="btn-copy" id="copyBothCSS">Complete Pairing <span>⌨</span></button>
+        <button class="btn-copy" id="copyImport">Google Fonts Import <span>⌨</span></button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main" id="mainArea">
+    <div class="main-tabs">
+      <button class="main-tab active" data-tab="preview">Preview</button>
+      <button class="main-tab" data-tab="browser">Browse Fonts</button>
+    </div>
+
+    <!-- PREVIEW TAB -->
+    <div class="tab-content active" id="tab-preview">
+      <div class="preview-header">
+        <div class="preview-tabs" id="previewTabs">
+          <button class="preview-tab active" data-preview="landing">Landing</button>
+          <button class="preview-tab" data-preview="article">Article</button>
+          <button class="preview-tab" data-preview="poster">Poster</button>
+        </div>
+      </div>
+
+      <div class="preview-area">
+        <div class="preview-card" id="previewCard">
+
+          <!-- Landing Page Preview -->
+          <div id="preview-landing" class="preview-landing font-transition">
+            <div class="preview-badge">✦ Typography Exploration</div>
+            <h1 class="preview-heading font-transition" id="prev-heading" style="font-size:64px">Design with<br>Beautiful Type</h1>
+            <p class="preview-subheading font-transition" id="prev-subheading">Discover the perfect font pairing that brings your brand story to life with clarity, elegance, and personality.</p>
+            <p class="preview-body font-transition" id="prev-body">Typography is the art and technique of arranging type to make written language legible, readable, and appealing when displayed. The arrangement of type involves selecting typefaces, point sizes, line lengths, line-spacing, and letter-spacing.</p>
+            <blockquote class="preview-quote">
+              <p class="font-transition" id="prev-quote">"Typography is two-dimensional architecture, based on experience and imagination, and guided by rules and readability."</p>
+              <cite>— Hermann Zapf</cite>
+            </blockquote>
+            <button class="preview-cta font-transition" id="prev-cta">Get Started Today →</button>
+          </div>
+
+          <!-- Article Preview -->
+          <div id="preview-article" class="preview-article font-transition" style="display:none">
+            <div class="article-tag">Typography · Design</div>
+            <h1 class="article-title font-transition" id="art-heading" style="font-size:48px">The Art of Combining Typefaces for Maximum Impact</h1>
+            <div class="article-meta">By Sarah Chen · June 7, 2026 · 8 min read</div>
+            <div class="article-body">
+              <p class="font-transition" id="art-body1">Typography has the power to make or break a design. When you choose the right font pairing, your content becomes effortlessly readable and visually compelling. The key lies in creating harmony between contrast and consistency.</p>
+              <h2 class="font-transition" id="art-h2" style="font-size:28px">Finding the Perfect Balance</h2>
+              <p class="font-transition" id="art-body2">The most effective font pairings typically combine a distinctive display typeface with a highly readable body font. This creates a visual hierarchy that guides readers through your content naturally, from the bold headline down to the nuanced body text.</p>
+              <p class="font-transition" id="art-body3">Consider the personality of your typefaces. A geometric sans-serif paired with a humanist serif creates a sophisticated yet approachable feel. Meanwhile, combining a decorative script with a clean grotesque can evoke elegance and modernity simultaneously.</p>
+            </div>
+          </div>
+
+          <!-- Poster Preview -->
+          <div id="preview-poster" class="preview-poster font-transition" style="display:none">
+            <div class="poster-inner">
+              <div class="poster-eyebrow font-transition" id="post-eyebrow">Creative Studio</div>
+              <h1 class="poster-title font-transition" id="post-heading" style="font-size:72px">Type is<br>Voice Made<br>Visible</h1>
+              <div class="poster-divider"></div>
+              <p class="poster-subtitle font-transition" id="post-subtitle">Where art meets language and design meets meaning.</p>
+              <p class="poster-body font-transition" id="post-body">San Francisco, California · Summer 2026 · An exploration of form, function, and aesthetic expression through the lens of typographic design.</p>
+            </div>
+          </div>
+
+          <div class="preview-font-info" id="fontInfo">
+            <div class="font-info-item"><span class="font-info-dot"></span><b id="info-heading">Playfair Display</b> Heading</div>
+            <div class="font-info-item" style="color:var(--border)">|</div>
+            <div class="font-info-item"><span class="font-info-dot" style="background:var(--text3)"></span><b id="info-body">Source Sans 3</b> Body</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FONT BROWSER TAB -->
+    <div class="tab-content" id="tab-browser">
+      <div class="font-browser">
+        <div class="font-browser-header">
+          <input type="search" class="font-search" id="fontSearch" placeholder="Search fonts…" aria-label="Search fonts">
+          <div class="filter-tabs" id="browserFilter">
+            <button class="filter-tab active" data-filter="all">All</button>
+            <button class="filter-tab" data-filter="serif">Serif</button>
+            <button class="filter-tab" data-filter="sans-serif">Sans</button>
+            <button class="filter-tab" data-filter="display">Display</button>
+            <button class="filter-tab" data-filter="monospace">Mono</button>
+            <button class="filter-tab" data-filter="handwriting">Script</button>
+          </div>
+        </div>
+        <div class="font-grid" id="fontGrid"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+const FONTS = [
+  // Serif
+  {name:"Playfair Display",cat:"serif",weights:"400;700;900"},
+  {name:"Merriweather",cat:"serif",weights:"300;400;700"},
+  {name:"Lora",cat:"serif",weights:"400;500;700"},
+  {name:"EB Garamond",cat:"serif",weights:"400;500;700"},
+  {name:"Crimson Text",cat:"serif",weights:"400;600;700"},
+  {name:"Cormorant Garamond",cat:"serif",weights:"300;400;600;700"},
+  {name:"Libre Baskerville",cat:"serif",weights:"400;700"},
+  {name:"Bitter",cat:"serif",weights:"300;400;700"},
+  {name:"Vollkorn",cat:"serif",weights:"400;600;700"},
+  {name:"Noto Serif",cat:"serif",weights:"400;700"},
+  {name:"PT Serif",cat:"serif",weights:"400;700"},
+  {name:"Domine",cat:"serif",weights:"400;700"},
+  {name:"Spectral",cat:"serif",weights:"300;400;600;700"},
+  {name:"Gilda Display",cat:"serif",weights:"400"},
+  {name:"Zilla Slab",cat:"serif",weights:"300;400;600;700"},
+  // Sans-serif
+  {name:"Inter",cat:"sans-serif",weights:"300;400;500;600;700"},
+  {name:"Source Sans 3",cat:"sans-serif",weights:"300;400;600;700"},
+  {name:"Nunito",cat:"sans-serif",weights:"300;400;600;700"},
+  {name:"Open Sans",cat:"sans-serif",weights:"300;400;600;700"},
+  {name:"Lato",cat:"sans-serif",weights:"300;400;700"},
+  {name:"Roboto",cat:"sans-serif",weights:"300;400;500;700"},
+  {name:"Raleway",cat:"sans-serif",weights:"300;400;600;700"},
+  {name:"Poppins",cat:"sans-serif",weights:"300;400;500;600;700"},
+  {name:"Karla",cat:"sans-serif",weights:"300;400;600;700"},
+  {name:"DM Sans",cat:"sans-serif",weights:"300;400;500;700"},
+  {name:"Jost",cat:"sans-serif",weights:"300;400;500;700"},
+  {name:"Outfit",cat:"sans-serif",weights:"300;400;500;700"},
+  {name:"Manrope",cat:"sans-serif",weights:"300;400;600;700"},
+  {name:"Plus Jakarta Sans",cat:"sans-serif",weights:"400;500;600;700"},
+  {name:"Figtree",cat:"sans-serif",weights:"300;400;600;700"},
+  {name:"Urbanist",cat:"sans-serif",weights:"300;400;600;700"},
+  {name:"Mulish",cat:"sans-serif",weights:"300;400;600;700"},
+  {name:"Work Sans",cat:"sans-serif",weights:"300;400;500;600;700"},
+  {name:"Noto Sans",cat:"sans-serif",weights:"300;400;700"},
+  // Display
+  {name:"Oswald",cat:"display",weights:"300;400;600;700"},
+  {name:"Bebas Neue",cat:"display",weights:"400"},
+  {name:"Righteous",cat:"display",weights:"400"},
+  {name:"Abril Fatface",cat:"display",weights:"400"},
+  {name:"Alfa Slab One",cat:"display",weights:"400"},
+  {name:"Calistoga",cat:"display",weights:"400"},
+  {name:"Syne",cat:"display",weights:"400;600;700;800"},
+  {name:"Archivo Black",cat:"display",weights:"400"},
+  {name:"Titan One",cat:"display",weights:"400"},
+  {name:"Boogaloo",cat:"display",weights:"400"},
+  {name:"Black Han Sans",cat:"display",weights:"400"},
+  {name:"Rammetto One",cat:"display",weights:"400"},
+  {name:"Permanent Marker",cat:"display",weights:"400"},
+  // Monospace
+  {name:"JetBrains Mono",cat:"monospace",weights:"400;700"},
+  {name:"Fira Code",cat:"monospace",weights:"300;400;500;700"},
+  {name:"Source Code Pro",cat:"monospace",weights:"400;600;700"},
+  {name:"IBM Plex Mono",cat:"monospace",weights:"400;600;700"},
+  {name:"Space Mono",cat:"monospace",weights:"400;700"},
+  {name:"Roboto Mono",cat:"monospace",weights:"400;700"},
+  {name:"Courier Prime",cat:"monospace",weights:"400;700"},
+  {name:"Inconsolata",cat:"monospace",weights:"400;700"},
+  // Handwriting
+  {name:"Dancing Script",cat:"handwriting",weights:"400;600;700"},
+  {name:"Pacifico",cat:"handwriting",weights:"400"},
+  {name:"Satisfy",cat:"handwriting",weights:"400"},
+  {name:"Great Vibes",cat:"handwriting",weights:"400"},
+  {name:"Caveat",cat:"handwriting",weights:"400;600;700"},
+  {name:"Kalam",cat:"handwriting",weights:"400;700"},
+  {name:"Sacramento",cat:"handwriting",weights:"400"},
+  {name:"Yellowtail",cat:"handwriting",weights:"400"},
+];
+
+const PAIRS = [
+  ["Playfair Display","Source Sans 3"],["Merriweather","Open Sans"],
+  ["Cormorant Garamond","Raleway"],["EB Garamond","Lato"],
+  ["Lora","Nunito"],["Spectral","Work Sans"],
+  ["Libre Baskerville","Karla"],["Crimson Text","Jost"],
+  ["Oswald","Merriweather"],["Bebas Neue","Open Sans"],
+  ["Abril Fatface","Lato"],["Righteous","Source Sans 3"],
+  ["Syne","Lora"],["Archivo Black","Lato"],
+  ["Dancing Script","Open Sans"],["Pacifico","Raleway"],
+  ["Great Vibes","Lato"],["Sacramento","Nunito"],
+  ["Inter","Lora"],["Poppins","Merriweather"],
+  ["Plus Jakarta Sans","Spectral"],["DM Sans","Lora"],
+  ["Manrope","Crimson Text"],["Outfit","Domine"],
+  ["Playfair Display","Inter"],["Cormorant Garamond","Jost"],
+  ["EB Garamond","DM Sans"],["Lora","Manrope"],
+  ["Oswald","Lato"],["Syne","Source Sans 3"],
+];
+
+// State
+const state = {
+  heading: FONTS.find(f=>f.name==="Playfair Display"),
+  body: FONTS.find(f=>f.name==="Source Sans 3"),
+  headingLocked: false,
+  bodyLocked: false,
+  filter: "all",
+  browserFilter: "all",
+  previewMode: "landing",
+  hSize: 64,
+  bSize: 17,
+  lh: 1.7,
+  ls: 0,
+  weight: 400,
+  align: "left",
+  loadedFonts: new Set(),
+};
+
+// Load font
+function loadFont(font) {
+  if (state.loadedFonts.has(font.name)) return Promise.resolve();
+  const id = "font-" + font.name.replace(/\s+/g,"-");
+  if (document.getElementById(id)) { state.loadedFonts.add(font.name); return Promise.resolve(); }
+  return new Promise(resolve => {
+    const link = document.createElement("link");
+    link.id = id;
+    link.rel = "stylesheet";
+    link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(font.name)}:wght@${font.weights}&display=swap`;
+    link.onload = () => { state.loadedFonts.add(font.name); resolve(); };
+    link.onerror = resolve;
+    document.head.appendChild(link);
+  });
+}
+
+// Apply preview
+function applyPreview(animate=false) {
+  const card = document.getElementById("previewCard");
+  const hFamily = `'${state.heading.name}', ${state.heading.cat}`;
+  const bFamily = `'${state.body.name}', ${state.body.cat}`;
+
+  function update() {
+    // Heading elements
+    const hEls = [
+      document.getElementById("prev-heading"),
+      document.getElementById("art-heading"),
+      document.getElementById("art-h2"),
+      document.getElementById("post-heading"),
+      document.getElementById("post-eyebrow"),
+    ];
+    const bEls = [
+      document.getElementById("prev-subheading"),
+      document.getElementById("prev-body"),
+      document.getElementById("prev-quote"),
+      document.getElementById("prev-cta"),
+      document.getElementById("art-body1"),
+      document.getElementById("art-body2"),
+      document.getElementById("art-body3"),
+      document.getElementById("post-subtitle"),
+      document.getElementById("post-body"),
+    ];
+
+    hEls.forEach(el => { if(el) { el.style.fontFamily=hFamily; el.style.fontWeight=Math.max(state.weight,400); } });
+    bEls.forEach(el => {
+      if(el) {
+        el.style.fontFamily=bFamily;
+        el.style.lineHeight=state.lh;
+        el.style.letterSpacing=state.ls+"px";
+        el.style.fontWeight=state.weight;
+        el.style.textAlign=state.align;
+      }
+    });
+
+    // Heading sizes
+    const headings = ["prev-heading","art-heading","post-heading"];
+    headings.forEach(id=>{ const el=document.getElementById(id); if(el) el.style.fontSize=state.hSize+"px"; });
+    document.getElementById("art-h2").style.fontSize=Math.round(state.hSize*0.5)+"px";
+    document.getElementById("post-heading").style.fontSize=Math.min(state.hSize*1.1,96)+"px";
+
+    // Body sizes
+    bEls.forEach(el=>{ if(el) el.style.fontSize=state.bSize+"px"; });
+
+    // Sidebar previews
+    document.getElementById("headingPreview").style.fontFamily=hFamily;
+    document.getElementById("bodyPreview").style.fontFamily=bFamily;
+    document.getElementById("headingName").textContent=state.heading.name;
+    document.getElementById("headingMeta").textContent=capitalize(state.heading.cat)+" · Google Fonts";
+    document.getElementById("bodyName").textContent=state.body.name;
+    document.getElementById("bodyMeta").textContent=capitalize(state.body.cat)+" · Google Fonts";
+    document.getElementById("info-heading").textContent=state.heading.name;
+    document.getElementById("info-body").textContent=state.body.name;
+  }
+
+  if (animate) {
+    card.classList.add("animating");
+    setTimeout(() => { update(); card.classList.remove("animating"); }, 250);
+  } else {
+    update();
+  }
+}
+
+function capitalize(s){ return s.split("-").map(w=>w[0].toUpperCase()+w.slice(1)).join("-"); }
+
+// Generate pair
+function generatePair() {
+  const filtered = state.filter === "all" ? FONTS : FONTS.filter(f=>f.cat===state.filter);
+  const hPool = !state.headingLocked ? filtered : null;
+  const bPool = !state.bodyLocked ? filtered : null;
+
+  let newH = state.heading, newB = state.body;
+
+  if (hPool && bPool) {
+    // Try curated pair first
+    const curated = PAIRS.filter(([h,b]) => {
+      const hf = FONTS.find(f=>f.name===h);
+      const bf = FONTS.find(f=>f.name===b);
+      return hf && bf &&
+        (state.filter==="all" || hf.cat===state.filter || bf.cat===state.filter) &&
+        (h!==state.heading.name || b!==state.body.name);
+    });
+    if (curated.length) {
+      const [h,b] = curated[Math.floor(Math.random()*curated.length)];
+      newH = FONTS.find(f=>f.name===h);
+      newB = FONTS.find(f=>f.name===b);
+    } else {
+      newH = hPool[Math.floor(Math.random()*hPool.length)];
+      newB = bPool.filter(f=>f!==newH)[Math.floor(Math.random()*(bPool.length-1))];
+    }
+  } else if (hPool) {
+    newH = hPool.filter(f=>f!==state.heading)[Math.floor(Math.random()*(hPool.length-1))];
+  } else if (bPool) {
+    newB = bPool.filter(f=>f!==state.body)[Math.floor(Math.random()*(bPool.length-1))];
+  }
+
+  state.heading = newH || state.heading;
+  state.body = newB || state.body;
+
+  Promise.all([loadFont(state.heading), loadFont(state.body)]).then(() => applyPreview(true));
+}
+
+// Init
+loadFont(state.heading);
+loadFont(state.body);
+
+// Theme
+const themeToggle = document.getElementById("themeToggle");
+const sunIcon = document.getElementById("sunIcon");
+const moonIcon = document.getElementById("moonIcon");
+let dark = false;
+themeToggle.addEventListener("click", () => {
+  dark = !dark;
+  document.documentElement.setAttribute("data-theme", dark?"dark":"");
+  sunIcon.style.display = dark ? "none" : "";
+  moonIcon.style.display = dark ? "" : "none";
+});
+
+// Generate button
+document.getElementById("generateBtn").addEventListener("click", generatePair);
+
+// Lock buttons
+function setupLock(btnId, key) {
+  document.getElementById(btnId).addEventListener("click", function() {
+    state[key] = !state[key];
+    this.classList.toggle("locked", state[key]);
+    this.textContent = state[key] ? "🔒" : "🔓";
+  });
+}
+setupLock("lockHeading","headingLocked");
+setupLock("lockBody","bodyLocked");
+
+// Filter tabs (sidebar)
+document.getElementById("filterTabs").addEventListener("click", e => {
+  if (!e.target.dataset.filter) return;
+  state.filter = e.target.dataset.filter;
+  document.querySelectorAll("#filterTabs .filter-tab").forEach(t=>t.classList.remove("active"));
+  e.target.classList.add("active");
+});
+
+// Preview tabs
+document.getElementById("previewTabs").addEventListener("click", e => {
+  if (!e.target.dataset.preview) return;
+  state.previewMode = e.target.dataset.preview;
+  document.querySelectorAll(".preview-tab").forEach(t=>t.classList.remove("active"));
+  e.target.classList.add("active");
+  ["landing","article","poster"].forEach(m => {
+    const el = document.getElementById("preview-"+m);
+    if (el) el.style.display = m===state.previewMode ? "flex" : "none";
+    if (m==="article") el.style.display = m===state.previewMode ? "block" : "none";
+  });
+});
+
+// Main tabs
+document.querySelectorAll(".main-tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".main-tab").forEach(t=>t.classList.remove("active"));
+    document.querySelectorAll(".tab-content").forEach(t=>t.classList.remove("active"));
+    tab.classList.add("active");
+    const tc = document.getElementById("tab-"+tab.dataset.tab);
+    if (tc) tc.classList.add("active");
+    if (tab.dataset.tab==="browser") renderFontGrid();
+  });
+});
+
+// Typography controls
+function ctrl(id, stateKey, unit, transform) {
+  const el = document.getElementById(id);
+  const valEl = document.getElementById(id.replace("Range","").replace("Size","Size")+"Val") ||
+                document.getElementById(id+"Val");
+  el.addEventListener("input", () => {
+    const v = transform ? transform(+el.value) : +el.value;
+    state[stateKey] = v;
+    if (valEl) valEl.textContent = v + unit;
+    applyPreview();
+  });
+}
+const hSizeEl=document.getElementById("hSize"), hSizeVal=document.getElementById("hSizeVal");
+hSizeEl.addEventListener("input",()=>{ state.hSize=+hSizeEl.value; hSizeVal.textContent=state.hSize+"px"; applyPreview(); });
+const bSizeEl=document.getElementById("bSize"), bSizeVal=document.getElementById("bSizeVal");
+bSizeEl.addEventListener("input",()=>{ state.bSize=+bSizeEl.value; bSizeVal.textContent=state.bSize+"px"; applyPreview(); });
+const lhEl=document.getElementById("lhRange"), lhVal=document.getElementById("lhVal");
+lhEl.addEventListener("input",()=>{ state.lh=+lhEl.value; lhVal.textContent=state.lh; applyPreview(); });
+const lsEl=document.getElementById("lsRange"), lsVal=document.getElementById("lsVal");
+lsEl.addEventListener("input",()=>{ state.ls=+lsEl.value; lsVal.textContent=state.ls+"px"; applyPreview(); });
+const wEl=document.getElementById("wRange"), wVal=document.getElementById("wVal");
+wEl.addEventListener("input",()=>{ state.weight=+wEl.value; wVal.textContent=state.weight; applyPreview(); });
+
+// Alignment
+document.getElementById("alignBtns").addEventListener("click", e => {
+  const btn = e.target.closest(".align-btn");
+  if (!btn) return;
+  state.align = btn.dataset.align;
+  document.querySelectorAll(".align-btn").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  applyPreview();
+});
+
+// Toast
+function showToast(msg) {
+  const container = document.getElementById("toastContainer");
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.innerHTML = `<span>✓</span> ${msg}`;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.classList.add("hide");
+    setTimeout(() => toast.remove(), 300);
+  }, 2500);
+}
+
+// Copy helpers
+function copyText(text, label) {
+  navigator.clipboard.writeText(text).then(() => showToast(label+" copied!"));
+}
+
+function getFontImport(font) {
+  return `@import url('https://fonts.googleapis.com/css2?family=${encodeURIComponent(font.name)}:wght@${font.weights}&display=swap');`;
+}
+function getFontCSS(font, role) {
+  const prop = role==="heading" ? "font-family" : "font-family";
+  return `${role==="heading"?"h1, h2, h3, h4, h5, h6":"body, p"} {\n  font-family: '${font.name}', ${font.cat};\n}`;
+}
+
+document.getElementById("copyHeadingCSS").addEventListener("click",()=>copyText(getFontCSS(state.heading,"heading"),"Heading CSS"));
+document.getElementById("copyBodyCSS").addEventListener("click",()=>copyText(getFontCSS(state.body,"body"),"Body CSS"));
+document.getElementById("copyBothCSS").addEventListener("click",()=>
+  copyText(getFontCSS(state.heading,"heading")+"\n\n"+getFontCSS(state.body,"body"),"Complete pairing CSS"));
+document.getElementById("copyImport").addEventListener("click",()=>
+  copyText(getFontImport(state.heading)+"\n"+getFontImport(state.body),"Google Fonts import"));
+
+// Font browser
+let browserFilterState = "all";
+function renderFontGrid() {
+  const query = document.getElementById("fontSearch").value.trim().toLowerCase();
+  const filtered = FONTS.filter(f => {
+    const matchCat = browserFilterState==="all" || f.cat===browserFilterState;
+    const matchQ = !query || f.name.toLowerCase().includes(query);
+    return matchCat && matchQ;
+  });
+  const grid = document.getElementById("fontGrid");
+  grid.innerHTML = "";
+  filtered.forEach(font => {
+    loadFont(font);
+    const card = document.createElement("div");
+    card.className = "font-card" + (font===state.heading||font===state.body?" selected":"");
+    card.innerHTML = `
+      <div class="font-card-name">${font.name}</div>
+      <div class="font-card-category">${capitalize(font.cat)}</div>
+      <div class="font-card-preview" style="font-family:'${font.name}',${font.cat}">Ag</div>
+      <div class="font-card-use">+</div>
+    `;
+    card.addEventListener("click", () => {
+      // Cycle: set as heading → body → deselect
+      if (font===state.heading) {
+        state.body = font; state.heading = state.heading;
+        // Actually toggle to body
+        state.body = font;
+      } else if (font===state.body) {
+        state.body = state.body; // deselect by setting heading
+      } else {
+        // Set as heading if unrelated, or as body
+        state.heading = font;
+      }
+      loadFont(font).then(() => applyPreview(true));
+      showToast(`${font.name} set as heading`);
+      renderFontGrid();
+    });
+    // Right-click / long-press to set as body
+    card.addEventListener("contextmenu", e => {
+      e.preventDefault();
+      state.body = font;
+      loadFont(font).then(() => applyPreview(true));
+      showToast(`${font.name} set as body`);
+      renderFontGrid();
+    });
+    // Add tooltip hint
+    card.title = `Left-click: set as heading\nRight-click: set as body`;
+    grid.appendChild(card);
+  });
+}
+
+document.getElementById("fontSearch").addEventListener("input", renderFontGrid);
+document.getElementById("browserFilter").addEventListener("click", e => {
+  if (!e.target.dataset.filter) return;
+  browserFilterState = e.target.dataset.filter;
+  document.querySelectorAll("#browserFilter .filter-tab").forEach(t=>t.classList.remove("active"));
+  e.target.classList.add("active");
+  renderFontGrid();
+});
+
+// Sidebar mobile
+const sidebarToggle = document.getElementById("sidebarToggle");
+const sidebar = document.getElementById("sidebar");
+const overlay = document.getElementById("sidebarOverlay");
+sidebarToggle.addEventListener("click", () => {
+  sidebar.classList.toggle("open");
+  overlay.classList.toggle("open");
+});
+overlay.addEventListener("click", () => {
+  sidebar.classList.remove("open");
+  overlay.classList.remove("open");
+});
+
+// Initial render
+applyPreview();
+
+// Keyboard shortcut: Space to generate
+document.addEventListener("keydown", e => {
+  if (e.code==="Space" && !["INPUT","TEXTAREA","SELECT","BUTTON"].includes(e.target.tagName)) {
+    e.preventDefault();
+    generatePair();
+  }
+});
+</script>
+</body>
+</html>
